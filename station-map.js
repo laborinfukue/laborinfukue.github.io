@@ -77,7 +77,7 @@ function openPopup(s){
  let output='';
  if(s.properties.length){
   const cost=s.properties.reduce((a,r)=>a+r[5]*r[7],0),gain=s.properties.reduce((a,r)=>a+r[5]*r[6]/100*r[7],0),mon=s.properties.reduce((a,r)=>a+r[5]*r[6]/100*r[7]*(r[6]<0?.5:2),0);
-  output+='<h4>'+icon('property')+'物件</h4><div class="map-popup-totals"><span>独占価格 <b>'+money(cost)+'</b></span><span>収益 <b>'+money(gain)+'</b></span><span>独占収益額 <b>'+money(mon)+'</b></span></div><table><thead><tr><th>物件名</th><th>価格</th><th>収益率</th><th>数</th></tr></thead><tbody>'+s.properties.map(r=>'<tr><td>'+esc(r[3])+'</td><td>'+money(r[5])+'</td><td>'+r[6]+'%</td><td>'+r[7]+'</td></tr>').join('')+'</tbody></table>';
+  output+='<h4>'+icon('property')+'物件</h4><div class="map-popup-totals"><span>独占価格 <b>'+money(cost)+'</b></span><span>収益 <b>'+money(gain)+'</b></span><span>独占収益額 <b>'+money(mon)+'</b></span></div><table><thead><tr><th>物件名</th><th>価格</th><th>収益率</th></tr></thead><tbody>'+s.properties.map(r=>('<tr><td>'+esc(r[3])+'</td><td>'+money(r[5])+'</td><td>'+r[6]+'%</td></tr>').repeat(r[7])).join('')+'</tbody></table>';
  }
  if(s.shops){
   const y=year(),t=(y-1)*12,region=s.region<=4?'東日本':'西日本',m=y<=16?1:y<=36?2:y<=56?4:y<=76?8:16,stock={};
