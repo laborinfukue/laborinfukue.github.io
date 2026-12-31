@@ -60,7 +60,19 @@ function applyTheme(id,persist=true){
 }
 try{selectedTheme=localStorage.getItem(themeKey)||'green'}catch(e){}
 applyTheme(selectedTheme,false);
-$('openSettings').onclick=()=>$('settingsDialog').showModal();
+const settingsDialog=$('settingsDialog');
+$('openSettings').onclick=()=>settingsDialog.showModal();
+const isSettingsBackdrop=e=>{
+ if(e.target!==settingsDialog)return false;
+ const r=settingsDialog.getBoundingClientRect();
+ return e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom;
+};
+let settingsBackdropDown=false;
+settingsDialog.addEventListener('pointerdown',e=>{settingsBackdropDown=isSettingsBackdrop(e)});
+settingsDialog.addEventListener('click',e=>{
+ if(settingsBackdropDown&&isSettingsBackdrop(e)&&settingsDialog.open)settingsDialog.close();
+ settingsBackdropDown=false;
+});
 $('themeOptions').onclick=e=>{const b=e.target.closest('[data-theme-option]');if(b){applyTheme(b.dataset.themeOption);const next=$('themeOptions').querySelector('[data-theme-option="'+selectedTheme+'"]');if(next)next.focus()}};
 
 render();save();tab('cards');
