@@ -446,3 +446,17 @@ main{padding-top:4px}
 #stationMap .directory-only .map-popup{position:fixed;width:min(460px,calc(100vw - 16px));max-height:calc(100dvh - 16px);z-index:1000}
 .directory-empty{margin:8px 0;color:var(--muted)}
 @media(max-width:650px){.directory-pref-grid{grid-template-columns:1fr}#stationMap .map-find{min-width:0}}
+
+/* Historical hero directory: no truncation or inherited Rikyu column sizing. */
+#heroes .price-table-wrap{overflow-x:auto}
+#heroes .hero-table{width:100%;min-width:760px;table-layout:fixed}
+#heroes .hero-table thead th:nth-child(1){width:142px;white-space:nowrap}
+#heroes .hero-table thead th:nth-child(2){width:136px}
+#heroes .hero-table thead th:nth-child(3){width:172px}
+#heroes .hero-table th,#heroes .hero-table td{vertical-align:top;white-space:normal;overflow-wrap:anywhere;line-height:1.6}
+#heroes .hero-table tbody th{white-space:nowrap;overflow-wrap:normal;word-break:keep-all;font-weight:700}
+#heroes .hero-table tbody tr:nth-child(even){background:var(--surface-alt)}
+#heroes .hero-table td .property-pref{white-space:normal;overflow-wrap:anywhere}
+#heroes .hero-effect-cell{white-space:normal;overflow:visible;text-overflow:clip}
+#heroes .hero-effect-line+.hero-effect-line{margin-top:4px}
+#heroes .hero-effect-line strong{color:var(--ink);font-weight:700}
