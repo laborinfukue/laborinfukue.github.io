@@ -31,8 +31,8 @@ const genres=[...new Set(data.map(r=>r[4]))].sort((a,b)=>a.localeCompare(b,'ja')
 $('propertyGenre').innerHTML='<option value="all">すべて</option>'+genres.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join('');
 let page=1,expandedKey=null;const pageSize=50;
 function details(s,q,g){
- const head='<thead><tr><th scope="col">物件名</th><th scope="col">種類</th><th scope="col">購入価格</th><th scope="col">収益率</th><th scope="col">年間収益額</th><th scope="col">個数</th></tr></thead>';
- const body=s.rows.map(({r,search})=>'<tr'+((q.length||g!=='all')&&(g==='all'||r[4]===g)&&q.every(t=>search.includes(t))?' class="matched-property"':'')+'><th scope="row">'+esc(r[3])+'</th><td>'+esc(r[4])+'</td><td>'+fmt(r[5])+'</td><td>'+r[6]+'%</td><td>'+fmt(income(r))+'</td><td>'+r[7]+'</td></tr>').join('');
+ const head='<thead><tr><th scope="col">物件名</th><th scope="col">種類</th><th scope="col">購入価格</th><th scope="col">収益率</th><th scope="col">年間収益額</th></tr></thead>';
+ const body=s.rows.map(({r,search})=>('<tr'+((q.length||g!=='all')&&(g==='all'||r[4]===g)&&q.every(t=>search.includes(t))?' class="matched-property"':'')+'><th scope="row">'+esc(r[3])+'</th><td>'+esc(r[4])+'</td><td>'+fmt(r[5])+'</td><td>'+r[6]+'%</td><td>'+fmt(income(r))+'</td></tr>').repeat(r[7])).join('');
  return '<tr class="property-detail"><td colspan="5"><div class="property-detail-inner"><table class="price-detail-table property-inner-table" aria-label="'+esc(s.name)+'の物件一覧">'+head+'<tbody>'+body+'</tbody></table></div></td></tr>';
 }
 function render(){
