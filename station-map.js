@@ -49,7 +49,7 @@ footer{justify-content:center;padding:6px 2px}
 @media(max-width:400px){#jump{max-width:19vw;padding:5px 1px;font-size:12px}#q{font-size:12px}}
 </style><div class="rail">
 
-<div id=switch><button data-side="east">東日本</button><button data-side="west">西日本</button><input id=q aria-label="駅名・売り場を検索" list=stations placeholder="駅名・売り場を検索" type=search><datalist id=stations></datalist><select id=jump aria-label="路線図の中心"><option>渋谷</option><option>札幌</option><option>稚内</option><option>釧路</option><option>函館</option><option>青森</option><option>盛岡</option><option>仙台</option><option>郡山</option><option>新潟</option><option>甲府</option><option>金沢</option><option>名古屋</option><option>静岡</option><option>八丈島</option><option>千葉</option></select></div><main><article id=board><svg id=map width="100%" height="100%"></svg><div id=tools><button id=plus>＋</button> <button id=minus>−</button> <button id=fit>全体</button></div></article>
+<div id=switch><button data-side="east">東日本</button><button data-side="west">西日本</button><input id=q aria-label="駅名・売り場を検索" autocomplete=off placeholder="駅名・売り場を検索" type=search><datalist id=stations></datalist><select id=jump aria-label="路線図の中心"><option>渋谷</option><option>札幌</option><option>稚内</option><option>釧路</option><option>函館</option><option>青森</option><option>盛岡</option><option>仙台</option><option>郡山</option><option>新潟</option><option>甲府</option><option>金沢</option><option>名古屋</option><option>静岡</option><option>八丈島</option><option>千葉</option></select></div><main><article id=board><svg id=map width="100%" height="100%"></svg><div id=tools><button id=plus>＋</button> <button id=minus>−</button> <button id=fit>全体</button></div></article>
 </main><dialog id="popup" aria-labelledby="heading"><header><div><small id="pref"></small><h2 id="heading"></h2></div><button aria-label="閉じる" id="dismiss">×</button></header><div id="details"></div></dialog></div>`;
 const [q,stations,jump,map,plus,minus,fit,popup,heading,pref,dismiss,details] =
   'q stations jump map plus minus fit popup heading pref dismiss details'.split(' ').map(id=>root.getElementById(id));
@@ -153,8 +153,17 @@ dismiss.onclick=()=>popup.close()
 popup.onclick=e=>{if(e.target===popup)popup.close()}
 popup.onclose=()=>{sel=null;draw()}
 const railLabel=n=>side==='west'?(n.name==='福山'?n.name+'（'+n.record.pref+'）':n.name):n.name==='野田'?n.name+(n.zone?'（岩手）':'（千葉）'):['日高','深川'].includes(n.name)?n.name+'（'+(n.zone?'北海道':n.name==='深川'?'東京':'埼玉')+'）':n.name
-function railSearch(){let n=nodes.find(n=>railLabel(n)===q.value.trim());if(n){pick(n);focusNode(n);q.value=''}else if(q.value){q.setCustomValidity('収録駅を選択してください');q.reportValidity()}}
-q.oninput=()=>q.setCustomValidity('')
+function railSearch(){let n=nodes.find(n=>railLabel(n)===q.value.trim());if(n){pick(n);focusNode(n);clearMapSearch()}else if(q.value){q.setCustomValidity('収録駅を選択してください');q.reportValidity()}}
+function updateMapSuggestions(){
+ q.setCustomValidity('')
+ if(q.value.trim()) q.setAttribute('list',stations.id)
+ else q.removeAttribute('list')
+}
+function clearMapSearch(){
+ q.value=''
+ updateMapSuggestions()
+}
+q.oninput=updateMapSuggestions
 let pts=new Map,moved=false,target
 function dist(){let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)}
 map.addEventListener('selectstart',e=>e.preventDefault())
@@ -170,7 +179,7 @@ const maps={east:{nodes,edges,options:jump.innerHTML,start:'渋谷'},west:{nodes
 function change(v){
  if(map.childElementCount)maps[side].position=[cx,cy,scale,jump.value]
  side=v;const data=maps[v];nodes=data.nodes;edges=data.edges;sel=null;target=null
- q.value='';q.setCustomValidity('')
+ clearMapSearch()
  for(const b of root.querySelectorAll('[data-side]')){const on=b.dataset.side===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  stations.innerHTML=nodes.filter(n=>n.t!==n.name).map(n=>'<option>'+railLabel(n)+'</option>').join('')
  jump.innerHTML=data.options
