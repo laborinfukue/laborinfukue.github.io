@@ -8,18 +8,18 @@ for(const r of properties){const k=r[1]+'|'+r[2];const v=stations.get(k)||{regio
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normalize=v=>String(v).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/龍/g,'竜').replace(/堯/g,'尭').replace(/澤/g,'沢');
 function fmt(n){if(n==null)return '—';n=Math.round(n);const t=Math.floor(n/1e12);n%=1e12;const o=Math.floor(n/1e8);n%=1e8;const m=Math.floor(n/1e4);n%=1e4;return (t?t.toLocaleString('ja-JP')+'兆':'')+(o?o.toLocaleString('ja-JP')+'億':'')+(m?m.toLocaleString('ja-JP')+'万':'')+(n?n.toLocaleString('ja-JP'):'')+'円'}
-const aliases={'紀伊国屋文左衛門':'紀伊国屋門左衛門','松永弾正':'まつながだんじょう 松永久秀','源義経（安宅）':'あたか','源義経（吉野）':'よしの','千利休':'せんりきゅう','那須与一':'なすよいち','菅原道真':'すがわらみちざね'};
+const readingVariants={'松永弾正':['まつながだんじょう'],'千利休':['せんりきゅう'],'那須与一':['なすよいち'],'菅原道真':['すがわらみちざね']};
 const heroes=heroData.map(([name,pref,station,reading,stationReading,effect,condition])=>{
  const d=stations.get(pref+'|'+station);const map=d?.region<=4?'east':'west';
- return {name,pref,station,reading,effect,condition,map,price:name==='国定忠治'?null:d?.price??null,search:normalize([name,pref,station,reading,stationReading,effect,condition||'',aliases[name]||''].join(' '))};
+ return {name,pref,station,reading,effect,condition,map,price:name==='国定忠治'?null:d?.price??null,namePrefixes:[name,reading,...(readingVariants[name]||[])].map(normalize)};
 });
 function effectMarkup(text){
  const lines=text.split('\n').filter(Boolean);
  return '<div class="hero-effects">'+lines.map(line=>{const pos=line.indexOf('：');return '<div class="hero-effect-line">'+(pos<0?esc(line):'<strong>'+esc(line.slice(0,pos))+'：</strong>'+esc(line.slice(pos+1)))+'</div>'}).join('')+'</div>';
 }
 function render(){
- const q=normalize($('heroQuery').value).trim().split(/\s+/).filter(Boolean),side=$('heroRegion').value,sort=$('heroSort').value;
- const result=heroes.filter(h=>(side==='all'||h.map===side)&&q.every(t=>h.search.includes(t)));
+ const q=normalize($('heroQuery').value).trim(),side=$('heroRegion').value,sort=$('heroSort').value;
+ const result=heroes.filter(h=>(side==='all'||h.map===side)&&h.namePrefixes.some(t=>t.startsWith(q)));
  if(sort==='priceAsc'||sort==='priceDesc')result.sort((a,b)=>a.price==null?(b.price==null?0:1):b.price==null?-1:sort==='priceAsc'?a.price-b.price:b.price-a.price);
  else if(sort==='name')result.sort((a,b)=>a.reading.localeCompare(b.reading,'ja'));
  $('heroCount').textContent=result.length+'件';
