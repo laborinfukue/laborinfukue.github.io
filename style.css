@@ -460,3 +460,19 @@ main{padding-top:4px}
 #heroes .hero-effect-cell{white-space:normal;overflow:visible;text-overflow:clip}
 #heroes .hero-effect-line+.hero-effect-line{margin-top:4px}
 #heroes .hero-effect-line strong{color:var(--ink);font-weight:700}
+
+/* Fill the space between the tabs and backup controls only on the map. */
+body:has(#stationMap:not([hidden])) {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+main:has(> #stationMap:not([hidden])) {
+  width: 100%;
+  margin: 0 auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: grid;
+  grid-template-rows: auto minmax(260px, 1fr) auto;
+}
+#stationMap:not([hidden]) {display: grid; min-width: 0;}
+#railMap {min-width: 0; min-height: 0; contain: size;}
