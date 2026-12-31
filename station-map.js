@@ -23,12 +23,20 @@ const labels={east:['北海道','東北','中部','関東'],west:['中国','近�
 const all=[...nodes.values()].filter(s=>s.region);
 const money=n=>{n=Math.round(n);const sg=n<0?'−':'';n=Math.abs(n);if(!n)return '0円';const t=Math.floor(n/1e12);n%=1e12;const o=Math.floor(n/1e8);n%=1e8;const m=Math.floor(n/1e4);n%=1e4;return sg+(t?t.toLocaleString('ja-JP')+'兆':'')+(o?o.toLocaleString('ja-JP')+'億':'')+(m?m.toLocaleString('ja-JP')+'万':'')+(n?n.toLocaleString('ja-JP'):'')+'円'};
 const icon=t=>'<i class="map-icon '+(specialDesc[t]&&t!=='heli'?'special':t)+'" title="'+typeInfo[t][1]+'">'+typeInfo[t][0]+'</i>';
-let side='east',selected=null,loaded=false,filter=new Set(['property','shop','heli','event','hero','special']);
+const defaultFilters=['property','shop','heli','event','hero'];
+const filterKey='momo2-map-filters-v1';
+let side='east',selected=null,loaded=false,filter=new Set(defaultFilters);
+try{
+ const saved=JSON.parse(localStorage.getItem(filterKey));
+ if(Array.isArray(saved))filter=new Set(saved.filter(t=>defaultFilters.includes(t)));
+}catch(e){}
+function syncFilterChecks(){document.querySelectorAll('[data-map-filter]').forEach(b=>b.checked=filter.has(b.dataset.mapFilter))}
+function saveFilters(){try{localStorage.setItem(filterKey,JSON.stringify([...filter]))}catch(e){}}
+syncFilterChecks();
 const year=()=>Math.max(1,Math.min(100,Math.trunc(Number($('mapYear').value)||1)));
-const groupType=t=>specialDesc[t]&&t!=='heli'?'special':t;
 const nonProperty=s=>[...s.types].some(t=>t!=='property');
-let onlyOther=false;
-const visibleTypes=s=>[...s.types].filter(t=>filter.has(groupType(t))&&(!onlyOther||t!=='property'));
+const supported=s=>[...s.types].some(t=>defaultFilters.includes(t));
+const visibleTypes=s=>[...s.types].filter(t=>filter.has(t));
 const visible=s=>visibleTypes(s).length>0;
 function marker(s){const types=visibleTypes(s);return '<button class="map-node'+(s.key===selected?' selected':'')+'" data-map-key="'+esc(s.key)+'" title="'+esc(s.name+'：'+[...s.types].map(t=>typeInfo[t][1]).join('、'))+'" '+(!types.length?'hidden':'')+'><span class="map-node-icons">'+types.map(icon).join('')+'</span><span>'+esc(s.name)+'</span></button>'}
 function layoutDirectory(){
@@ -48,14 +56,7 @@ const hubs=new Set('稚内 旭川 網走 釧路 帯広 札幌 函館 青森 秋�
 
 function geoPosition(s){if(specialGeo.has(s.key))return specialGeo.get(s.key);const c=prefCenters.get(s.pref),list=geoPlaces.get(s.name);if(!c||!list)return null;const distance=p=>Math.hypot((p[0]-c[0])*.8,p[1]-c[1]);const p=[...list].sort((a,b)=>distance(a)-distance(b))[0];return distance(p)<(s.pref.includes('北海道')?1.65:s.pref==='鹿児島県'||s.pref==='沖縄県'?4:0.95)?p:null}
 for(const s of all)if(geoPosition(s))placed.add(s.key);
-function updateCount(){const items=all.filter(s=>(s.region<=4?'east':'west')===side&&visible(s));$('mapCount').textContent=items.length.toLocaleString('ja-JP')+'地点';renderSpecialCatalog()}
-function renderSpecialCatalog(){const catalog=$('mapSpecialCatalog'),category=$('mapSpecialCategory').value;
- const source=all.filter(s=>(s.region<=4?'east':'west')===side&&nonProperty(s));
- const list=source.filter(s=>category==='all'||s.types.has(category)).sort((a,b)=>order[side].flat().indexOf(a.pref)-order[side].flat().indexOf(b.pref)||a.name.localeCompare(b.name,'ja'));
- $('mapOtherCount').textContent=source.length+'地点';$('mapSpecialResultCount').textContent=list.length+'地点';
- const groups=new Map();for(const s of list){if(!groups.has(s.pref))groups.set(s.pref,[]);groups.get(s.pref).push(s)}
- catalog.innerHTML=[...groups].map(([p,values])=>'<section class="map-catalog-group"><h4>'+esc(p)+'</h4><div class="map-catalog-grid">'+values.map(s=>'<button data-special-key="'+esc(s.key)+'" title="'+esc(s.name)+'"><span class="map-catalog-icons">'+[...s.types].filter(t=>t!=='property').map(icon).join('')+'</span><span>'+esc(s.name)+'</span>'+'</button>').join('')+'</div></section>').join('')||'<p>該当する登録地点はありません。</p>';
-}
+function updateCount(){const items=all.filter(s=>(s.region<=4?'east':'west')===side&&visible(s));$('mapCount').textContent=items.length.toLocaleString('ja-JP')+'地点'}
 function positionPopup(){
  if(!selected||popup.hidden)return;
  const anchor=[...world.querySelectorAll('[data-map-key]')].find(b=>b.dataset.mapKey===selected);
@@ -90,22 +91,20 @@ function openPopup(s){
  $('mapPopupBody').innerHTML=output||'<p>追加情報は未確認です。</p>';popup.hidden=false;positionPopup();
 }
 function switchSide(s){if(!['east','west'].includes(s))return;side=s;document.querySelectorAll('[data-map-side]').forEach(b=>{b.classList.toggle('active',b.dataset.mapSide===side);b.setAttribute('aria-pressed',b.dataset.mapSide===side)});hidePopup();layoutDirectory();renderSearch()}
-function locate(s){if(!s)return;const target=s.region<=4?'east':'west';if(onlyOther&&!nonProperty(s)){onlyOther=false;$('mapOtherOnly').checked=false;}if(target!==side)switchSide(target);for(const t of s.types)filter.add(groupType(t));document.querySelectorAll('[data-map-filter]').forEach(b=>b.checked=filter.has(b.dataset.mapFilter));hidePopup();layoutDirectory();const b=[...world.querySelectorAll('[data-map-key]')].find(b=>b.dataset.mapKey===s.key);$('mapSearchResults').hidden=true;if(b){b.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});openPopup(s)}}
-function renderSearch(){const q=norm($('mapSearch').value);const el=$('mapSearchResults');if(!q){el.hidden=true;return}const results=all.filter(s=>norm([s.name,s.pref,...s.events.map(e=>e.name),...s.heroes.map(h=>h.name),...s.types].join(' ')).includes(q)).sort((a,b)=>Number(norm(b.name)===q)-Number(norm(a.name)===q));el.innerHTML=results.slice(0,25).map(s=>'<button data-map-result="'+esc(s.key)+'">'+esc(s.name)+' <small>'+esc(s.pref)+'</small></button>').join('')||'<p>該当する地点はありません。</p>';el.hidden=false}
+function locate(s){if(!s)return;const target=s.region<=4?'east':'west';if(target!==side)switchSide(target);for(const t of s.types)if(defaultFilters.includes(t))filter.add(t);syncFilterChecks();saveFilters();hidePopup();layoutDirectory();const b=[...world.querySelectorAll('[data-map-key]')].find(b=>b.dataset.mapKey===s.key);$('mapSearchResults').hidden=true;if(b){b.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});openPopup(s)}}
+function renderSearch(){const q=norm($('mapSearch').value);const el=$('mapSearchResults');if(!q){el.hidden=true;return}const results=all.filter(s=>supported(s)&&norm([s.name,s.pref,...s.events.map(e=>e.name),...s.heroes.map(h=>h.name),...s.types].join(' ')).includes(q)).sort((a,b)=>Number(norm(b.name)===q)-Number(norm(a.name)===q));el.innerHTML=results.slice(0,25).map(s=>'<button data-map-result="'+esc(s.key)+'">'+esc(s.name)+' <small>'+esc(s.pref)+'</small></button>').join('')||'<p>該当する地点はありません。</p>';el.hidden=false}
 document.querySelectorAll('[data-map-side]').forEach(b=>b.onclick=()=>switchSide(b.dataset.mapSide));
-document.querySelectorAll('[data-map-filter]').forEach(b=>b.onchange=()=>{if(b.checked)filter.add(b.dataset.mapFilter);else filter.delete(b.dataset.mapFilter);hidePopup();layoutDirectory()});
+document.querySelectorAll('[data-map-filter]').forEach(b=>b.onchange=()=>{if(b.checked)filter.add(b.dataset.mapFilter);else filter.delete(b.dataset.mapFilter);saveFilters();hidePopup();layoutDirectory()});
 $('mapSearch').oninput=renderSearch;$('mapSearch').onkeydown=e=>{if(e.key==='Escape')$('mapSearchResults').hidden=true;if(e.key==='Enter'){const b=$('mapSearchResults').querySelector('[data-map-result]');if(b)locate(nodes.get(b.dataset.mapResult))}};
 $('mapSearchResults').onclick=e=>{const b=e.target.closest('[data-map-result]');if(b){e.stopPropagation();locate(nodes.get(b.dataset.mapResult))}};
 $('mapYear').onchange=()=>{$('mapYear').value=year();if(selected&&nodes.has(selected))openPopup(nodes.get(selected))};
-$('mapOtherOnly').onchange=()=>{onlyOther=$('mapOtherOnly').checked;hidePopup();layoutDirectory()};
-$('mapSpecialCategory').onchange=renderSpecialCatalog;
-$('mapSpecialCatalog').onclick=e=>{const b=e.target.closest('[data-special-key]');if(b){e.stopPropagation();locate(nodes.get(b.dataset.specialKey))}};
+const resetButton=$('mapFilterReset');if(resetButton)resetButton.onclick=()=>{filter=new Set(defaultFilters);syncFilterChecks();saveFilters();hidePopup();layoutDirectory()};
 $('mapPopupBody').onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-map-result]');if(b){const s=nodes.get(b.dataset.mapResult);if(s)openPopup(s)}};
 $('mapPopupClose').onclick=hidePopup;
 view.addEventListener('click',e=>{if(e.target.closest('#mapPopup'))return;const b=e.target.closest('[data-map-key]');if(b){if(selected===b.dataset.mapKey)hidePopup();else openPopup(nodes.get(b.dataset.mapKey))}else hidePopup()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePopup()});
 window.addEventListener('resize',()=>{if(loaded&&!$('stationMap').hidden)positionPopup()});
 window.addEventListener('scroll',()=>{if(loaded&&!$('stationMap').hidden)positionPopup()},{passive:true});
-document.addEventListener('click',e=>{if(!view.contains(e.target)&&!e.target.closest('#mapSearchResults,#mapSpecialCatalog,#mapYear'))hidePopup()});
+document.addEventListener('click',e=>{if(!view.contains(e.target)&&!e.target.closest('#mapSearchResults,#mapYear'))hidePopup()});
 window.stationMap={open(){if(!loaded){loaded=true;$('mapYear').value=$('priceYear').value||1;layoutDirectory()}},getStats(){return {stations:all.length,geographic:placed.size,nonProperty:all.filter(nonProperty).length,nonPropertyPlaced:all.filter(s=>nonProperty(s)&&placed.has(s.key)).length,properties:all.filter(s=>s.properties.length).length,shops:all.filter(s=>s.shops).length,heroes:all.reduce((a,s)=>a+s.heroes.length,0),eventSites:all.filter(s=>s.events.length).length,heli:all.filter(s=>s.types.has('heli')).length}}};
 })();
