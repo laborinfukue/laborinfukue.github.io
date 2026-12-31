@@ -6,21 +6,21 @@ root.innerHTML=`<style>
 *{box-sizing:border-box}.rail{margin:0;color:#163c3b;font:14px system-ui,sans-serif;background:#fafbf7}header,nav,footer,section{display:flex;align-items:center;gap:10px;padding:12px 18px}header{background:#123e40;color:white}strong{font-size:19px}small{opacity:.8}input,button{border:1px solid #d1ded9;background:white;color:#184842;border-radius:10px;padding:9px;font:inherit;cursor:pointer}input{margin-left:auto;width:38%;max-width:300px}button:hover{background:#eef5ef}nav{overflow:auto;white-space:nowrap}nav button{padding:6px 10px}button.off{opacity:.45;text-decoration:line-through}main{display:grid;grid-template-columns:1fr 320px;height:calc(100dvh - 164px);min-height:380px}article{position:relative;min-width:0;background:#ebf2dc;overflow:hidden;touch-action:none}aside{padding:18px;overflow:auto;background:white}h2{margin:4px 0 10px}section{padding:8px 0;border-bottom:1px solid #edf0ed;justify-content:space-between;font-size:13px}section b{white-space:nowrap}#start{background:#136658;color:white;width:100%}#tools{position:absolute;bottom:12px;left:12px}#tools button{font-weight:bold;box-shadow:0 2px 8px #17403922}svg{display:block;cursor:grab}g[data-i]{cursor:pointer}g[data-i] path{pointer-events:none}text{pointer-events:none;font:bold 14px system-ui;paint-order:stroke;stroke:#fffef3;stroke-width:4;stroke-linejoin:round;fill:#203838}footer{font-size:12px}#result{background:#fff1d4;padding:10px;border-radius:10px;margin-bottom:12px}#result:empty{display:none} @media(max-width:730px){main{display:block;height:auto}article{height:53dvh}header small{display:none}header,nav{padding:9px}strong{font-size:16px}aside{padding:12px}#start{width:auto;float:right}nav{gap:5px}}
 
 main{display:block;height:calc(100dvh - 170px)}article{height:100%}
-dialog{padding:0;border:1px solid #354865;border-radius:14px;width:min(690px,96vw);max-width:96vw;max-height:87dvh;color:#edf3ff;background:#1a2940;box-shadow:0 10px 50px #08132b55;font-size:16px}
+dialog{padding:0;border:1px solid #354865;border-radius:14px;width:min(590px,94vw);max-width:96vw;max-height:87dvh;color:#edf3ff;background:#1a2940;box-shadow:0 10px 50px #08132b55;font-size:14px}
 dialog::backdrop{background:#13253a42}
 dialog header,th{background:#243651}
-dialog header{position:sticky;top:0;justify-content:space-between}
-dialog button{background:#192940;color:white;border-color:#364967;font-size:22px;width:44px}
+h2{font-size:20px}dialog header{padding:9px 14px;position:sticky;top:0;justify-content:space-between}
+dialog button{background:#192940;color:white;border-color:#364967;font-size:18px;width:40px}
 dialog button:hover{background:#374962}h2{margin:0}
-#details{padding:0 18px 18px}
-h4{font-size:19px;margin:14px 0 7px}
-i{display:inline-grid;place-items:center;background:#875ba2;border-radius:6px;width:28px;height:28px;font: bold 15px system-ui;margin-right:9px}
+#details{padding:0 14px 14px}
+h4{font-size:17px;margin:10px 0 5px}
+i{display:inline-grid;place-items:center;background:#875ba2;border-radius:6px;width:24px;height:24px;font: bold 13px system-ui;margin-right:9px}
 i.shop{background:#117eaa}i.event{background:#c65125}
-.map-popup-totals{display:flex;flex-wrap:wrap;gap:5px 16px;color:#acbbce;margin-bottom:10px}
-b{color:#fff}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:7px;text-align:right;border-bottom:1px solid #344862;white-space:nowrap}
+.map-popup-totals{display:flex;flex-wrap:wrap;gap:4px 10px;color:#acbbce;margin-bottom:10px}
+b{color:#fff}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:5px 6px;text-align:right;border-bottom:1px solid #344862;white-space:nowrap}
 td:first-child,th:first-child{text-align:left;white-space:normal}p{margin:0;line-height:1.6}
 select{padding:6px;border:1px solid #627797;background:#243651;color:white;border-radius:6px}
-@media(max-width:600px){dialog{font-size:13px}#details{padding:0 9px 14px}td,th{padding:6px 3px}h4{font-size:16px}main{height:calc(100dvh - 160px)}}
+@media(max-width:600px){dialog{font-size:13px}#details{padding:0 9px 14px}td,th{padding:5px 3px}h4{font-size:16px}main{height:calc(100dvh - 160px)}}
 .rail{display:flex;flex-direction:column;height:100%}main{flex:1;min-height:0;height:auto}footer{padding:7px 14px;flex-wrap:wrap;gap:5px}footer i{height:19px;width:19px;font-size:12px;margin:0;color:white}i.hero{background:#6340be}g[data-i] text{pointer-events:auto}g[data-i] .tag{pointer-events:none}
 g[data-mode]{pointer-events:none}.rail{color:var(--ink);background:var(--bg)}
 header{background:var(--green);color:var(--on-header)}
@@ -47,6 +47,8 @@ i{color:white}
 footer{justify-content:center;padding:6px 2px}
 
 @media(max-width:400px){#jump{max-width:19vw;padding:5px 1px;font-size:12px}#q{font-size:12px}}
+.event-line{display:grid;grid-template-columns:4em 1fr;gap:6px;margin-top:4px}
+.event-line b{color:var(--muted);font-size:.93em}
 </style><div class="rail">
 
 <div id=switch><button data-side="east">東日本</button><button data-side="west">西日本</button><input id=q aria-label="駅名・売り場を検索" autocomplete=off placeholder="駅名・売り場を検索" type=search><datalist id=stations></datalist><select id=jump aria-label="路線図の中心"><option>渋谷</option><option>札幌</option><option>稚内</option><option>釧路</option><option>函館</option><option>青森</option><option>盛岡</option><option>仙台</option><option>郡山</option><option>新潟</option><option>甲府</option><option>金沢</option><option>名古屋</option><option>静岡</option><option>八丈島</option><option>千葉</option></select></div><main><article id=board><svg id=map width="100%" height="100%"></svg><div id=tools><button id=plus>＋</button> <button id=minus>−</button> <button id=fit>全体</button></div></article>
@@ -106,7 +108,7 @@ for(const [t,groups] of Object.entries(info.special))for(const [p,names] of Obje
 for(const [p,names] of Object.entries(info.extraEvents))for(const n of names.split(' '))node(p,n);
 const overrides={'深川':'東京都','草津':'群馬県','八尾':'富山県','勝山':'福井県','茶屋町':'石川県'};
 for(const [n,h,condition] of info.heroes){const candidates=[...nodes.values()].filter(s=>s.name===n&&s.properties.length&&(!overrides[n]||s.pref===overrides[n]));if(candidates.length===1){candidates[0].heroes.push({name:h,condition:condition||'駅の物件を独占すると仲間になる（いつもの桃鉄）。'});candidates[0].types.add('hero')}}
-for(const [names,name,desc] of info.events)for(let n of names.split(' ')){if(n==='茶屋町')n='茶屋街';const found=[...nodes.values()].filter(s=>s.name===n&&(!overrides[n]||s.pref===overrides[n]));for(const s of found){s.events.push({name,desc});s.types.add('event')}}
+for(const [names,name,...lines] of info.events)for(let n of names.split(' ')){if(n==='茶屋町')n='茶屋街';const found=[...nodes.values()].filter(s=>s.name===n&&(!overrides[n]||s.pref===overrides[n]));for(const s of found){s.events.push({name,lines});s.types.add('event')}}
 return [...nodes.values()]})()
 const periods=window.PRICE_DATA.periods
 let currentYear=1
@@ -143,7 +145,13 @@ heading.textContent=s.name;pref.textContent=s.pref+(n.tentative?" ・ 駅の位�
  }
  for(const t of s.types)if(specialDesc[t])output+='<h4>'+icon(t)+esc(typeInfo[t][1])+'</h4><p>'+esc(specialDesc[t])+'</p>';
  for(const h of s.heroes)output+='<h4>'+icon('hero')+esc(h.name)+'</h4><p>'+esc(h.condition)+'</p>';
- for(const ev of s.events)output+='<h4>'+icon('event')+esc(ev.name)+'</h4><p>'+esc(ev.desc)+'</p>';
+ for(const ev of s.events){
+  output+='<h4>'+icon('event')+esc(ev.name)+'</h4>';
+  for(const line of ev.lines){
+   const [label,...body]=line.split(' ');
+   output+='<p class="event-line"><b>'+esc(label)+'</b><span>'+esc(body.join(' '))+'</span></p>';
+  }
+ }
 details.innerHTML=(output?'':'<p>詳細未登録</p>')+(s.shops?'<p style="margin-top:12px">販売時期　<select aria-label="販売時期" id="years">'+Array.from({length:100},(_,i)=>'<option value="'+(i+1)+'" '+(currentYear===i+1?'selected':'')+'>'+(i+1)+'年目 4月</option>').join('')+'</select></p>':'')+output
 if(s.shops)root.getElementById('years').onchange=e=>{currentYear=Number(e.target.value);pick(n)}
 if(!popup.open)popup.showModal()
