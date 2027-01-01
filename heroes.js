@@ -13,6 +13,7 @@ const heroes=heroData.map(([name,pref,station,reading,stationReading,effect,cond
  const d=stations.get(pref+'|'+station);const map=d?.region<=4?'east':'west';
  return {name,pref,station,reading,effect,condition,map,price:name==='国定忠治'?null:d?.price??null,namePrefixes:[name,reading,...(readingVariants[name]||[])].map(normalize)};
 });
+window.stationHeroes=heroes;
 function effectMarkup(text){
  const lines=text.split('\n').filter(Boolean);
  return '<div class="hero-effects">'+lines.map(line=>{const pos=line.indexOf('：');return '<div class="hero-effect-line">'+(pos<0?esc(line):'<strong>'+esc(line.slice(0,pos))+'：</strong>'+esc(line.slice(pos+1)))+'</div>'}).join('')+'</div>';
