@@ -476,3 +476,42 @@ main:has(> #stationMap:not([hidden])) {
 }
 #stationMap:not([hidden]) {display: grid; min-width: 0;}
 #railMap {min-width: 0; min-height: 0; contain: size;}
+
+#stationMap.searching{grid-template-columns:minmax(0,1fr) clamp(254px,20vw,296px);gap:14px;grid-template-rows:minmax(0,1fr)}
+#routeInfo{overflow:auto;min-height:0;padding:4px 10px 12px 14px;border-left:1px solid var(--line);font-size:14px}
+#routeInfo .routeHead,.oddsHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#routeInfo .routeHead{font-size:17px;margin-bottom:10px}
+#routeInfo .endpoint{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;margin:7px 0;padding:9px 13px}
+#routeInfo .endpoint[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--surface-subtle)}
+.endpoint span{color:var(--muted);font-size:13px}
+.endpoint span:before{content:"";display:inline-block;width:10px;height:10px;background:#00766b;border-radius:50%;margin-right:6px}
+#destination span:before{background:#cb4816}
+.endpoint strong{display:block;font-size:17px;margin-top:3px}
+#routeHint,#routeInfo details{font-size:13px;color:var(--muted);line-height:1.65}
+#routeInfo summary{cursor:pointer}
+@media(max-width:740px){
+ #stationMap.searching{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(260px,1fr) auto;gap:8px}
+ #routeInfo{border:0;padding:0;max-height:36dvh}
+
+ #routeInfo .routeHead,#routeHint,#tripResult{margin:4px 0}
+
+}
+.tripPoints{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tripPoints>div{position:relative;min-width:0}
+#routeInfo .endpoint{margin:0;height:100%;padding:8px 30px 8px 10px;overflow-wrap:anywhere}
+.clearPoint{position:absolute;right:3px;top:5px;width:29px;height:31px;color:var(--muted);font-size:21px;background:transparent;border:0;border-radius:7px;padding:0}
+.clearPoint:hover{background:var(--hover);color:var(--ink)}
+.oddsHead{font-weight:700;margin:12px 0 6px;font-size:13px}
+.oddsHead b{color:var(--teal)}
+.oddsList{list-style:none;padding:0;margin:0}
+.moveOdds{display:grid;grid-template-columns:5em 1fr auto;align-items:baseline;row-gap:5px;font-size:13px;padding:6px 0}
+.moveOdds small{font-size:11px;color:var(--muted)}
+.moveOdds b{font-size:15px}
+.moveOdds strong{font-size:18px;font-variant-numeric:tabular-nums}
+.moveOdds strong small{margin-left:2px;color:inherit}
+.moveOdds i{grid-column:1/-1;height:3px;background:var(--line);border-radius:3px}
+.moveOdds i span{display:block;height:100%;background:var(--teal);border-radius:inherit}
+#routeInfo details{margin-top:10px;overflow-wrap:anywhere}
+#routeInfo .endpoint strong{font-size:15px}
+#routeHint{margin:8px 0;font-size:12px}
+main:has(> #stationMap.searching:not([hidden])){max-width:none}
