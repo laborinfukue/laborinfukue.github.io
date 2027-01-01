@@ -538,3 +538,31 @@ main:has(> #route:not([hidden])){max-width:1660px}
  #route .station button{min-width:40px;padding:5px 2px;font-size:13px}
  #route .map-marker{width:23px;height:23px;font-size:13px}
 }
+
+/* イベント */
+#events .section-title{align-items:center;justify-content:space-between}
+#eventCount,#eventHint,.eventEntry small,.eventTags{color:var(--muted);font-size:13px}
+.eventTools{display:grid;grid-template-columns:minmax(0,1fr) 150px 164px auto;align-items:end;gap:12px}
+.eventTools label{font-size:13px;font-weight:700;min-width:0}
+.eventTools input,.eventTools select{display:block;width:100%;min-width:0;font-size:15px;font-weight:400;padding:8px 10px;margin-top:5px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.eventTools input,.eventTools select,.eventTools button{height:41px}
+.eventSearch{display:grid;margin-top:5px}
+.eventSearch #eventQuery,#eventHint{grid-area:1/1}
+.eventSearch #eventQuery{margin:0;height:100%;min-height:41px}
+#eventHint{align-self:center;padding:6px 11px;font-weight:400;line-height:1.4;pointer-events:none}
+#eventQuery:not(:placeholder-shown)+#eventHint{visibility:hidden}
+.eventEntry{display:grid;grid-template-columns:24% 1fr;gap:18px;padding:18px 4px;border-top:1px solid var(--line);align-items:start;font-size:15px;line-height:1.65}
+.eventEntry h3{font-size:16px;margin:6px 0 0;line-height:1.5}
+.eventTags span{display:inline-block;font-weight:700;padding:1px 7px;color:var(--teal);background:var(--surface-subtle);border-radius:5px;margin-right:8px}
+.eventEntry dl{margin:0;display:grid;grid-template-columns:4.4em 1fr;gap:6px 10px}
+.eventEntry dt{color:var(--teal);font-weight:700;font-size:14px}
+.eventEntry dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:800px){
+ .eventTools{grid-template-columns:1fr 1fr auto;gap:7px}
+ .eventTools label:first-child{grid-column:1/-1}
+ .eventTools select,.eventTools button{padding:4px;font-size:13px}
+ .eventEntry{grid-template-columns:1fr;gap:10px;font-size:14px}
+ .eventEntry dl{grid-column:1/-1;grid-template-columns:4.2em 1fr}
+}
+#eventYears{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:850px){#eventYears{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}#events .price-multiplier{display:block}}

@@ -31,7 +31,7 @@ function tab(t){
    b.scrollIntoView({inline:'nearest',block:'nearest'})
   }
  })
- for(const id of ['cards','route','prices','properties','stationMap']) $(id).hidden=id!==panel
+ for(const id of ['cards','route','prices','properties','stationMap','events']) $(id).hidden=id!==panel
  if(panel==='stationMap') window.stationMap?.open(t==='routeSearch')
 }
 function priceSubtab(t){
