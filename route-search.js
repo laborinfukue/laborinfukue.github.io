@@ -12,13 +12,13 @@ function tripOdds(graph, start, goal) {
     }
   }
   const totals = []
-  // Keep the incoming direction to prevent a U-turn at a junction.
+  // Keep the incoming direction to prevent a U-turn even at a dead end.
   let states = new Map([[start, new Set([-1])]])
   for (let step = 1; step <= 60; step++) {
     const following = new Map()
     for (const [v, from] of states) {
       for (const u of graph[v]) {
-        if (graph[v].length > 1 && from.size === 1 && from.has(u)) continue
+        if (from.size === 1 && from.has(u)) continue
         if (!following.has(u)) following.set(u, new Set())
         following.get(u).add(v)
       }

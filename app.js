@@ -2,7 +2,6 @@
 const catalog=[
 ['急行周遊カード',5,7],['特急周遊カード',5,7],['新幹線周遊カード',5,7],['のぞみ周遊カード',5,7],['はやぶさ周遊カード',7,11],['リニア周遊カード',9,15],['強奪飛び周遊カード',5,8],['☆飛び周遊カード',7,9],['物件飛び周遊カード',5,9],['乗っ取り周遊カード',5,6],['ぶっとび周遊カード',5,9],['スペシャルズカード',5,6],['バキュームカード',4,7],['パトカーズ',5,9]];
 const places=['酒田','羽黒山','尿前','平泉','山寺','仙台','福島','須賀川'];
-const markerPositions=[[102,108],[191,251],[697,180],[984,35],[697,468],[985,539],[625,822],[625,1045]];
 const cardColor=name=>name==='バキュームカード'?'purple':name==='リニア周遊カード'?'pink':['はやぶさ周遊カード','☆飛び周遊カード'].includes(name)?'yellow':name==='なし'?'neutral':'green';
 const referenceOrder=['急行周遊カード','特急周遊カード','新幹線周遊カード','のぞみ周遊カード','乗っ取り周遊カード','スペシャルズカード','強奪飛び周遊カード','物件飛び周遊カード','ぶっとび周遊カード','パトカーズ','はやぶさ周遊カード','☆飛び周遊カード','リニア周遊カード','バキュームカード'];
 const key='momo2-shuyu-single-v1',legacyKey='momo2-shuyu-v1', $=id=>document.getElementById(id),clone=o=>JSON.parse(JSON.stringify(o));
@@ -18,7 +17,9 @@ const status=c=>{const d=def(c.name);if(!d)return {info:'',warn:false};const [_,
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){const p=active();
 $('slots').innerHTML=p.cards.map((c,i)=>{const d=def(c.name),max=d?Math.max(10,d[2],c.used):10,s=status(c);const options=['なし',...catalog.map(d=>d[0])].map(n=>'<option class="card-'+cardColor(n)+'"'+(n===c.name?' selected':'')+'>'+esc(n)+'</option>').join('');return '<div class="slot '+(!d?'empty':'card-'+cardColor(c.name))+'" data-slot="'+i+'"><div class="slot-name"><span class="slot-number">'+(i+1)+'</span><select aria-label="カード '+(i+1)+'">'+options+'</select></div><div class="slot-controls"><button class="minus" data-act="minus" aria-label="使用回数を1回減らす" '+(!d||!c.used?'disabled':'')+'>−</button><button class="plus" data-act="plus" '+(!d||c.used>=15?'disabled':'')+'>＋1</button><button class="clear" data-act="clear" title="カードをなしにする" aria-label="カードをなしにする" '+(!d?'disabled':'')+'>×</button></div><div class="usage"><div class="usage-top"><div class="usage-summary"><span class="used-count"><b>'+c.used+'</b> 回使用</span>'+(d?'<span class="remaining-count">'+s.info+'</span>'+(s.warn?'<span class="expiry-warning">消滅注意</span>':''):'')+'</div><span class="used-label">'+(d?'チェックでも変更可能':'未選択')+'</span></div><div class="pips" style="--n:'+max+'">'+Array.from({length:max},(_,j)=>{let n=j+1;let cls=!d||n>d[2]?'disabled':n===d[2]?'limit':n>=d[1]?'alert':'safe';if(d&&n<=c.used)cls='used';return '<button class="pip '+cls+'" data-use="'+n+'" aria-label="'+n+'回使用に設定" aria-pressed="'+(n<=c.used)+'" '+(!d?'disabled':'')+'>'+ (n<=c.used?'✓':n)+'</button>'}).join('')+'</div></div></div>'}).join('');
-let done=p.visited.filter(Boolean).length;$('mapMarkers').innerHTML=markerPositions.map(([x,y],i)=>'<button class="map-marker '+(p.visited[i]?'done':'')+'" style="left:'+(x/1316*100)+'%;top:'+(y/1139*100)+'%" data-station="'+i+'" title="'+(i+1)+' '+places[i]+'" aria-label="'+(i+1)+' '+places[i]+'" aria-pressed="'+p.visited[i]+'">'+(i+1)+'</button>').join('');$('routeCount').textContent=done+' / 8 か所';$('routeBar').style.width=(done/8*100)+'%';$('stations').innerHTML=places.map((n,i)=>'<div class="station '+(p.visited[i]?'done':'')+'"><div class="station-name"><span class="slot-number">'+(i+1)+'</span><strong>'+n+'</strong></div><button data-station="'+i+'" aria-pressed="'+p.visited[i]+'">'+(p.visited[i]?'✓ 済':'未')+'</button></div>').join('');$('undo').disabled=!history.length}
+let done=p.visited.filter(Boolean).length;
+syncPoemMarkers(p)
+$('routeCount').textContent=done+' / 8 か所';$('routeBar').style.width=(done/8*100)+'%';$('stations').innerHTML=places.map((n,i)=>'<div class="station '+(p.visited[i]?'done':'')+'"><div class="station-name"><span class="slot-number">'+(i+1)+'</span><strong>'+n+'</strong></div><button data-station="'+i+'" aria-pressed="'+p.visited[i]+'">'+(p.visited[i]?'✓ 済':'未')+'</button></div>').join('');$('undo').disabled=!history.length}
 function tab(t){
  currentTab=t
  const panel=t==='routeSearch'?'stationMap':t
@@ -99,4 +100,11 @@ for(const button of document.querySelectorAll('[data-directory]')){
    document.getElementById(item.dataset.directory).hidden=!active
   }
  }
+}
+
+function syncPoemMarkers(p){
+ $('mapMarkers').querySelectorAll('button').forEach((marker,i)=>{
+  marker.classList.toggle('done',p.visited[i])
+  marker.setAttribute('aria-pressed',p.visited[i])
+ })
 }
